@@ -1,0 +1,584 @@
+/*
+ * Akoma Ntoso (LegalDocML) rendering stylesheet for INCEpTION.
+ *
+ * Targets both namespaces in use across the sample corpora:
+ *   - http://docs.oasis-open.org/legaldocml/ns/akn/3.0        (OASIS-ratified)
+ *   - http://docs.oasis-open.org/legaldocml/ns/akn/3.0/CSD03  (Italian Senate, pre-OASIS)
+ *
+ * The `*|elem` selectors match elements in any namespace. AKN element names rarely
+ * collide with HTML elements present in the editor chrome (most AKN-shaped names
+ * like article/section/p have the same intended display semantics as HTML), so we
+ * accept the small overlap in exchange for namespace-agnostic rules.
+ */
+
+@namespace akn url('http://docs.oasis-open.org/legaldocml/ns/akn/3.0');
+@namespace csd03 url('http://docs.oasis-open.org/legaldocml/ns/akn/3.0/CSD03');
+
+/* ─── Defensive hiding ─────────────────────────────────────────────────────
+ * policy.yaml already PRUNEs <meta> and <proprietary>, but if anything slips
+ * through (e.g. if the policy is disabled for diagnostics) keep them hidden.
+ */
+*|meta,
+*|proprietary,
+*|references,
+*|identification,
+*|publication,
+*|classification,
+*|lifecycle,
+*|workflow,
+*|analysis,
+*|temporalData,
+*|notes {
+  display: none;
+}
+
+/* ─── Top-level document containers ────────────────────────────────────── */
+*|akomaNtoso {
+  display: block;
+  font-family: Georgia, Cambria, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #1a1a1a;
+  padding: 1.5rem 0;
+}
+
+*|act, *|bill, *|amendment, *|amendmentList, *|judgment, *|debate, *|debateReport,
+*|statement, *|documentCollection, *|officialGazette, *|portion, *|doc {
+  display: block;
+  max-width: 50rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* ─── Document parts ───────────────────────────────────────────────────── */
+*|preface, *|preamble, *|body, *|mainBody, *|conclusions {
+  display: block;
+  margin: 1.5em 0;
+}
+
+*|preface {
+  text-align: center;
+  border-bottom: 1px solid #d8d4cc;
+  padding-bottom: 0.5em;
+  margin-bottom: 1em;
+}
+
+/* `text-align: center` on <preface> inherits to grid cells inside any
+ * embedded structure (quotes, nested paragraphs). That makes a hanging-indent
+ * num + heading layout look like "num alone, heading centered on its own
+ * line" because the cells center their text independently. Reset alignment
+ * on every block-level container that can appear nested inside the preface. */
+*|preface *|block,
+*|preface *|embeddedStructure,
+*|preface *|paragraph,
+*|preface *|subparagraph,
+*|preface *|subsection,
+*|preface *|item,
+*|preface *|point,
+*|preface *|list,
+*|preface *|content,
+*|preface *|wrap,
+*|preface *|intro,
+*|preface *|authorialNote {
+  text-align: start;
+}
+
+*|preamble {
+  font-style: italic;
+  color: #2a2520;
+}
+
+*|attachments, *|attachment {
+  display: block;
+  margin: 2em 0;
+  padding-top: 1em;
+  border-top: 1px dashed #d8d4cc;
+}
+
+/* ─── Hierarchical containers (hanging-indent grid for num + body) ──────
+ * AKN containers nest as `<num>[<heading>]<child>...</child>`. A two-column
+ * grid (`max-content 1fr`) puts the num in col 1, the heading on the same
+ * row in col 2, and subsequent children stacked beneath in col 2 — so body
+ * text aligns with the heading and the num hangs out into the left margin.
+ * Reading "s 1(1)(a)" tracks naturally because each num sits in its
+ * parent's margin. When a container has no num, col 1 collapses to zero
+ * width and the body fills the full row.
+ */
+*|tome, *|book, *|chapter, *|part, *|title, *|subtitle,
+*|division, *|subdivision,
+*|section, *|subsection, *|article,
+*|paragraph, *|subparagraph, *|clause,
+*|point, *|item, *|level, *|indent {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 0.6em;
+  /* Align num and heading/body on their first text baselines instead of the
+   * default `stretch`, so e.g. "A." and a larger "Cooperation with…" line
+   * up visually instead of drifting apart by their font-metric difference. */
+  align-items: baseline;
+}
+
+*|list {
+  display: block;
+}
+
+*|tome, *|book, *|chapter, *|part, *|title, *|subtitle,
+*|division, *|subdivision {
+  margin: 1.5em 0 1em;
+}
+
+*|section, *|article {
+  margin: 1.2em 0;
+}
+
+*|subsection {
+  margin: 0.6em 0;
+}
+
+*|paragraph, *|subparagraph, *|clause,
+*|item, *|point, *|indent, *|level {
+  margin: 0.3em 0 0.3em 1.5em;
+}
+
+/* Default: each direct child of a hierarchical container goes to the body
+ * column. The <num> override below pulls it back to col 1. */
+*|tome > *, *|book > *, *|chapter > *, *|part > *,
+*|title > *, *|subtitle > *, *|division > *, *|subdivision > *,
+*|section > *, *|subsection > *, *|article > *,
+*|paragraph > *, *|subparagraph > *, *|clause > *,
+*|point > *, *|item > *, *|level > *, *|indent > * {
+  grid-column: 2;
+}
+
+*|crossheading {
+  display: block;
+  margin: 1.2em 0 0.4em;
+  font-weight: 600;
+  font-size: 1em;
+  color: #2a1f15;
+}
+
+*|hcontainer {
+  display: block;
+  margin: 1em 0;
+}
+
+/* ─── Judgment-specific containers ────────────────────────────────────── */
+*|introduction, *|background, *|arguments, *|motivation, *|decision, *|remedies {
+  display: block;
+  margin: 1.5em 0 1em;
+}
+
+/* ─── Debate-specific containers ──────────────────────────────────────── */
+*|speechGroup, *|address, *|narrative, *|scene, *|summary,
+*|questions, *|question, *|answer, *|vote, *|votingResults {
+  display: block;
+  margin: 0.75em 0;
+}
+
+*|speech {
+  display: block;
+  margin: 0.75em 0;
+  padding-left: 1em;
+  border-left: 2px solid #e8e3d8;
+}
+
+/* ─── Headings / titles / numbers ─────────────────────────────────────── */
+*|docTitle {
+  display: block;
+  font-size: 1.45em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  margin: 0.5em 0;
+  color: #2a1f15;
+}
+
+/* Long title is the formal "An Act to …" statement — typographically quieter
+ * than the document/short title (cf. legislation.gov.uk convention). */
+*|longTitle {
+  display: block;
+  font-size: 1em;
+  font-style: italic;
+  font-weight: 400;
+  text-align: center;
+  margin: 0.4em auto;
+  max-width: 36em;
+  color: #3a2f25;
+}
+
+*|shortTitle {
+  display: block;
+  font-size: 1.2em;
+  font-weight: 600;
+  text-align: center;
+  margin: 0.3em 0;
+  color: #2a1f15;
+}
+
+*|heading {
+  display: block;
+  font-weight: 600;
+  font-size: 1.05em;
+  margin: 0.5em 0 0.25em;
+  color: #2a1f15;
+}
+
+*|subheading {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95em;
+  font-style: italic;
+  margin: 0.4em 0 0.2em;
+  color: #5a4a3a;
+}
+
+*|num {
+  display: inline-block;
+  font-weight: 600;
+  min-width: 1.5em;
+  color: #5a4a3a;
+}
+
+/* In a hierarchical-container grid (see above), <num> always sits in col 1.
+   The column-gap on the grid handles spacing — no need for margin-right. */
+*|tome > *|num, *|book > *|num, *|chapter > *|num, *|part > *|num,
+*|title > *|num, *|subtitle > *|num, *|division > *|num, *|subdivision > *|num,
+*|section > *|num, *|subsection > *|num, *|article > *|num,
+*|paragraph > *|num, *|subparagraph > *|num, *|clause > *|num,
+*|point > *|num, *|item > *|num, *|level > *|num, *|indent > *|num {
+  grid-column: 1;
+  margin-right: 0;
+}
+
+/* ─── Block content (paragraphs / wrappers) ───────────────────────────── */
+*|p, *|block, *|tblock {
+  display: block;
+  margin: 0.4em 0;
+}
+
+/* <intro>, <wrap>, <content> are pure structural wrappers between a
+ * hierarchical container and the actual block content. Giving them their
+ * own vertical margin compounds with the parent's and grandchild's margins,
+ * producing visible triple-spacing between subsections. Collapse them. */
+*|intro, *|wrap, *|content {
+  display: block;
+  margin: 0;
+}
+
+*|tblock {
+  margin: 0.75em 0;
+}
+
+*|formula {
+  display: block;
+  font-style: italic;
+  margin: 0.75em 0;
+  padding: 0.4em 0.75em;
+  background: #faf7f0;
+  border-left: 2px solid #d8c89a;
+}
+
+*|recitals, *|citations {
+  display: block;
+  margin: 0.5em 0;
+}
+
+/* Individual recital / citation: same num + body hanging-indent pattern as
+ * paragraphs and points, so use the same grid. */
+*|recital, *|citation {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 0.6em;
+  margin: 0.4em 0 0.4em 1.5em;
+  font-style: italic;
+  color: #333;
+}
+
+*|recital > *, *|citation > * { grid-column: 2; }
+*|recital > *|num, *|citation > *|num { grid-column: 1; margin-right: 0; }
+
+*|definition {
+  display: block;
+  margin: 0.5em 0;
+  padding: 0.4em 0.6em;
+  background: #fff8dc;
+  border-radius: 3px;
+}
+
+/* ─── Inline annotations: cross-references ────────────────────────────── */
+*|ref, *|mref, *|rref {
+  color: #2a5a90;
+  text-decoration: underline;
+  text-decoration-color: #a8c0d8;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
+*|ref:hover, *|mref:hover, *|rref:hover {
+  text-decoration-style: solid;
+  background: #f0f4ff;
+}
+
+/* ─── Inline annotations: definitions and term uses ───────────────────── */
+*|def {
+  font-weight: 600;
+  background: #fff5d6;
+  padding: 0 0.15em;
+  border-radius: 2px;
+}
+
+*|term {
+  background: #f0f4ff;
+  padding: 0 0.15em;
+  border-radius: 2px;
+  border-bottom: 1px dotted #6a86b8;
+}
+
+/* ─── Inline annotations: typed named entities ────────────────────────── */
+*|person       { background: #fde7e7; padding: 0 0.15em; border-radius: 2px; }
+*|organization { background: #e7f3fd; padding: 0 0.15em; border-radius: 2px; }
+*|location     { background: #e7fde7; padding: 0 0.15em; border-radius: 2px; }
+*|role         { background: #faf2e0; padding: 0 0.15em; border-radius: 2px; }
+*|entity       { background: #f5e7fd; padding: 0 0.15em; border-radius: 2px; }
+*|concept      { background: #fdf2e7; padding: 0 0.15em; border-radius: 2px; }
+*|date, *|time { background: #e0f7f0; padding: 0 0.15em; border-radius: 2px; }
+*|docDate, *|docNumber, *|docTitle { background: #f0f0e8; padding: 0 0.15em; border-radius: 2px; }
+*|quantity     { background: #fde9d6; padding: 0 0.15em; border-radius: 2px; }
+
+/* ─── Notes (footnote-like) ───────────────────────────────────────────────
+ * Render `<authorialNote>` as an inline parenthetical aside — smaller and
+ * grey-toned so the eye can skip over it, but content stays visible and
+ * selectable (important for an annotation tool: users may want to mark
+ * cross-references in the footnote body itself). The nested block elements
+ * (<p>, <content>, <wrap>) inherit display:block by default; force them
+ * inline here so the note flows with the surrounding paragraph instead of
+ * breaking to its own line. If `@marker` is set, surface it as a superscript
+ * cue before the parenthetical.
+ */
+*|authorialNote {
+  display: inline;
+  font-size: 0.82em;
+  color: #5a5550;
+  vertical-align: baseline;
+  line-height: inherit;
+}
+
+*|authorialNote *|p,
+*|authorialNote *|block,
+*|authorialNote *|tblock,
+*|authorialNote *|wrap,
+*|authorialNote *|content,
+*|authorialNote *|intro {
+  display: inline;
+  margin: 0;
+}
+
+*|authorialNote::before { content: ' ('; color: #8a857f; }
+*|authorialNote::after  { content: ') '; color: #8a857f; }
+
+/* With a marker attribute, render the number inline at baseline inside the
+ * opening paren — `(3  …)`. Earlier versions superscripted the marker, but
+ * CSS only allows one ::before per node, which forced the opening `(` up
+ * with it and left the rest of the note jumping back to baseline. Keeping
+ * everything on one line reads more like a footnote citation and avoids
+ * the vertical-alignment glitch. Only the `content` is overridden — color
+ * and weight inherit from the base ::before rule so the marker visually
+ * matches the rest of the parenthetical. */
+*|authorialNote[marker]::before {
+  content: ' (' attr(marker) '\00A0\00A0';
+}
+
+/* Some publishers (notably Laws.Africa) wrap authorialNote in a <sup> that
+ * already carries super positioning. Detect that pattern and neutralize the
+ * outer <sup> so the note renders as a normal inline parenthetical — the
+ * @marker attribute (or the leading "(") supplies the visual cue instead. */
+*|sup:has(> *|authorialNote) {
+  vertical-align: baseline;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Complex footnote — body contains block-level AKN structure (a nested
+ * paragraph, embedded quote, list, table…). Inline parenthetical can't
+ * represent this: the inner <paragraph> remains `display: grid` and pops
+ * out of the inline flow as a mis-aligned block. Switch to a block-aside
+ * rendering with a light callout treatment so the structure is preserved
+ * and the surrounding paragraph isn't shredded. */
+*|authorialNote:has(*|paragraph),
+*|authorialNote:has(*|block),
+*|authorialNote:has(*|list),
+*|authorialNote:has(*|table),
+*|authorialNote:has(*|subparagraph) {
+  display: block;
+  margin: 0.6em 0 0.6em 2em;
+  padding: 0.5em 0.8em;
+  background: #faf7f0;
+  border-left: 3px solid #d8c89a;
+  font-size: 0.88em;
+  color: #2a2520;
+  line-height: 1.45;
+}
+
+/* Inside a block-aside footnote, undo the inline-flattening we did for
+ * simple footnotes — restore normal block flow so the nested structure
+ * (paragraphs, lists, etc.) lays out correctly. */
+*|authorialNote:has(*|paragraph) *|p,
+*|authorialNote:has(*|paragraph) *|block,
+*|authorialNote:has(*|paragraph) *|content,
+*|authorialNote:has(*|paragraph) *|wrap,
+*|authorialNote:has(*|paragraph) *|intro,
+*|authorialNote:has(*|block) *|p,
+*|authorialNote:has(*|block) *|block,
+*|authorialNote:has(*|block) *|content,
+*|authorialNote:has(*|block) *|wrap,
+*|authorialNote:has(*|block) *|intro,
+*|authorialNote:has(*|list) *|p,
+*|authorialNote:has(*|list) *|content,
+*|authorialNote:has(*|list) *|wrap,
+*|authorialNote:has(*|list) *|intro {
+  display: block;
+  margin: 0.3em 0;
+}
+
+/* No surrounding parens for block-aside notes — the indented callout box
+ * already signals "this is a footnote", and the leading `(` would look
+ * orphaned on its own line. */
+*|authorialNote:has(*|paragraph)::before,
+*|authorialNote:has(*|paragraph)::after,
+*|authorialNote:has(*|block)::before,
+*|authorialNote:has(*|block)::after,
+*|authorialNote:has(*|list)::before,
+*|authorialNote:has(*|list)::after,
+*|authorialNote:has(*|table)::before,
+*|authorialNote:has(*|table)::after {
+  content: '';
+}
+
+/* For a marker'd block-aside footnote, surface the marker as a small
+ * uppercase "Note N" label across the top. */
+*|authorialNote:has(*|paragraph)[marker]::before,
+*|authorialNote:has(*|block)[marker]::before,
+*|authorialNote:has(*|list)[marker]::before,
+*|authorialNote:has(*|table)[marker]::before {
+  content: 'Note ' attr(marker);
+  display: block;
+  font-weight: 600;
+  font-size: 0.85em;
+  color: #6b6b6b;
+  margin-bottom: 0.4em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+*|remark {
+  font-style: italic;
+  color: #888;
+}
+
+/* ─── Amendment markup ────────────────────────────────────────────────── */
+*|mod {
+  background: #fffae0;
+  padding: 0 0.2em;
+  border-left: 2px solid #e0b840;
+  margin-left: -0.2em;
+}
+
+*|ins {
+  background: #e6f4e6;
+  text-decoration: underline;
+  text-decoration-color: #5a8a5a;
+}
+
+*|del {
+  background: #fbe6e6;
+  text-decoration: line-through;
+  text-decoration-color: #a85a5a;
+  color: #6a4040;
+}
+
+*|quotedText, *|quotedStructure {
+  display: inline;
+  color: #444;
+}
+
+*|quotedStructure {
+  display: block;
+  margin: 0.5em 0 0.5em 1.5em;
+  padding-left: 0.5em;
+  border-left: 2px solid #cfc8b8;
+}
+
+/* ─── Typography inlines (pass through with sensible defaults) ────────── */
+*|b   { font-weight: bold; }
+*|i   { font-style: italic; }
+*|u   { text-decoration: underline; }
+*|sup { vertical-align: super; font-size: 0.8em; line-height: 0; }
+*|sub { vertical-align: sub; font-size: 0.8em; line-height: 0; }
+*|abbr { border-bottom: 1px dotted #999; cursor: help; }
+*|span { display: inline; }
+
+/* ─── Milestone empty elements ────────────────────────────────────────── */
+*|br, *|eol {
+  display: inline;
+  white-space: pre-line;
+}
+
+*|br::after, *|eol::after { content: "\A"; white-space: pre; }
+
+*|eop {
+  display: block;
+  height: 0.5em;
+}
+
+*|marker {
+  display: inline;
+  /* Generic milestone — show a small visual indicator only when @name is set */
+}
+
+*|marker[name]::before {
+  content: "[" attr(name) "]";
+  font-size: 0.7em;
+  color: #aaa;
+  vertical-align: super;
+}
+
+/* ─── Tables ──────────────────────────────────────────────────────────── */
+*|table {
+  display: table;
+  border-collapse: collapse;
+  margin: 0.75em 0;
+  font-size: 0.95em;
+}
+*|tr  { display: table-row; }
+*|th, *|td {
+  display: table-cell;
+  border: 1px solid #d8d4cc;
+  padding: 0.35em 0.6em;
+  vertical-align: top;
+}
+*|th  { background: #f5f1e8; font-weight: 600; }
+
+/* ─── Images and special objects ──────────────────────────────────────── */
+*|img {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* ─── <inline name="..."> — the schema's typed-inline extension hatch ─ */
+*|inline[name="smallCaps"] { font-variant: small-caps; }
+*|inline[name="appendText"] { /* renders as flowing text */ }
+*|inline[name="bold"]      { font-weight: bold; }
+*|inline[name="italic"]    { font-style: italic; }
+*|inline[name="underline"] { text-decoration: underline; }
+
+/* Unknown @name values get a faint outline so we notice they exist */
+*|inline:not([name="smallCaps"]):not([name="appendText"]):not([name="bold"]):not([name="italic"]):not([name="underline"]) {
+  outline: 1px dotted #d4c890;
+  outline-offset: 1px;
+}
+
+/* ─── Empty containers: collapse vertical space ───────────────────────── */
+*|content:empty, *|wrap:empty, *|intro:empty { display: none; }
+

@@ -1,0 +1,35 @@
+{
+  "name": "Akoma Ntoso (LegalDocML)",
+  "stylesheets": [
+    "styles.css"
+  ],
+  "scripts": [
+    "aknDocumentStructure.js"
+  ],
+  "documentStructureFactory": "AknDocumentStructure.factory()",
+  "sectionElements": [
+    "act", "bill", "amendment", "amendmentList", "judgment", "debate", "debateReport",
+    "statement", "documentCollection", "officialGazette", "portion", "doc",
+
+    "preface", "preamble", "body", "mainBody", "conclusions", "attachments", "attachment",
+
+    "tome", "book", "chapter", "part", "title", "subtitle", "division", "subdivision",
+    "section", "subsection", "article",
+    "paragraph", "subparagraph", "clause",
+    "level", "list", "item", "point", "indent",
+    "crossheading", "hcontainer",
+
+    "arguments", "motivation", "decision", "introduction", "background", "remedies",
+
+    "speechGroup", "speech", "address", "narrative", "scene", "summary",
+    "questions", "question", "answer", "vote", "votingResults"
+  ],
+  "blockElements": [
+    "p", "block", "tblock", "intro", "wrap", "content",
+    "longTitle", "shortTitle", "docTitle",
+    "heading", "subheading", "num",
+    "formula", "recital", "recitals", "citation", "citations",
+    "definition"
+  ],
+  "splitSentencesInBlockElements": true
+}

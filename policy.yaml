@@ -1,0 +1,28 @@
+# Akoma Ntoso (LegalDocML) content policy for INCEpTION's SanitizingContentHandler.
+#
+# Strategy:
+# - Defaults are PASS for both elements and attributes — almost everything in AKN
+#   is renderable content, so we allow-by-default and prune only the heavy metadata
+#   block and jurisdiction-specific proprietary dumps.
+# - PRUNE removes the element AND all its contents. Used for blocks we never want
+#   to render in the document body.
+# - Element names are unqualified (matched by local name in any namespace) so the
+#   same policy applies to both the OASIS-ratified namespace
+#   <http://docs.oasis-open.org/legaldocml/ns/akn/3.0> and the pre-OASIS CSD03
+#   namespace <http://docs.oasis-open.org/legaldocml/ns/akn/3.0/CSD03> used by
+#   Italian Senate documents.
+name: Akoma Ntoso (LegalDocML) Content Policy
+version: 1.0
+case_sensitive: false
+default_element_action: PASS
+default_attribute_action: PASS
+policies:
+  # The <meta> block contains identification, lifecycle, analysis, references, and
+  # proprietary jurisdictional extensions. None of it should appear in the rendered
+  # document body — the section visualizer can surface metadata separately later.
+  - elements: ["meta"]
+    action: PRUNE
+
+  # <proprietary> can appear outside <meta> in some dialects; prune defensively.
+  - elements: ["proprietary"]
+    action: PRUNE
